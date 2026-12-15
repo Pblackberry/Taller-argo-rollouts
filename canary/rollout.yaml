@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: micro-analitica
-          image: micro-analitica:v2
+          image: micro-analitica:v3-error
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
