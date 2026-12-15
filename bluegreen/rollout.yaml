@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: micro-analitica-bluegreen
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: micro-analitica-bluegreen
+  template:
+    metadata:
+      labels:
+        app: micro-analitica-bluegreen
+    spec:
+      containers:
+        - name: micro-analitica
+          image: micro-analitica:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: CONNECTION_STRING
+              value: "mongodb://mongo-simulado:27017"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+  strategy:
+    blueGreen:
+      activeService: micro-analitica-bluegreen-active
+      previewService: micro-analitica-bluegreen-preview
+      autoPromotionEnabled: false     
+      scaleDownDelaySeconds: 120
